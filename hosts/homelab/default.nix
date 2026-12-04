@@ -51,12 +51,12 @@ in
   # Remove this profile when the box moves home.
   networking.networkmanager.ensureProfiles.profiles.hotel-1926 = {
     connection = {
-      id = "Hotel 1926 - Guest Wi-Fi";
+      id = "HOTEL 1926 - GUEST WiFi";
       type = "wifi";
       autoconnect = true;
     };
     wifi = {
-      ssid = "Hotel 1926 - Guest Wi-Fi";
+      ssid = "HOTEL 1926 - GUEST WiFi";
       mode = "infrastructure";
     };
     wifi-security = {
@@ -125,7 +125,6 @@ in
     pciutils
     usbutils
     libva-utils # `vainfo` to check that the iGPU works
-    gh # GitHub CLI, to clone this (private) repo
   ];
 
   # Leave this at the release you first installed with, even after upgrading nixpkgs.
