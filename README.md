@@ -36,9 +36,11 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
    ```sh
    lsblk
    ```
-   The config assumes **`/dev/nvme0n1`**. If your SSD has another name, change
-   `device` in `hosts/homelab/disk-config.nix` in the next step. Don't pick the
-   Ventoy stick: the next steps **erase the whole disk**.
+   The config assumes the SSD is **`/dev/sda`** (on the first try, the Ventoy
+   stick was `/dev/sdb`). These names can swap between boots, so check that `sda`
+   is the SSD's size and not the stick's. If they've swapped, change `device` in
+   `hosts/homelab/disk-config.nix` in the next step. The next steps **erase the
+   whole disk**.
 6. Get the config and enable flakes for this shell:
    ```sh
    export NIX_CONFIG="experimental-features = nix-command flakes"
