@@ -21,7 +21,14 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
 
 1. In the mini PC's BIOS, make sure it boots in **UEFI** mode and Secure Boot is off.
 2. Boot the Ventoy stick and pick the NixOS minimal ISO.
-3. Connect to the network. Ethernet works automatically; for Wi-Fi, run `nmtui`.
+3. Connect to the network. Ethernet works automatically. For the hotel Wi-Fi:
+   ```sh
+   sudo nmcli device wifi connect "Hotel 1926 - Guest Wi-Fi" password welcometo1926
+   ```
+   (The live USB doesn't know about this repo, so this one step stays manual.
+   The installed system connects to this network by itself, see `default.nix`.)
+   If the hotel uses a sign-in page in the browser, this won't get you online:
+   use Ethernet if the room has a port.
 4. *(Optional but easier)* Continue from your laptop so you can paste commands:
    run `passwd` to give the `nixos` user a password, find the IP with `ip a`,
    then `ssh nixos@<ip>` from your laptop.
@@ -32,10 +39,14 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
    The config assumes **`/dev/nvme0n1`**. If your SSD has another name, change
    `device` in `hosts/homelab/disk-config.nix` in the next step. Don't pick the
    Ventoy stick: the next steps **erase the whole disk**.
-6. Get the config and enable flakes for this shell:
+6. Get the config. The repo is private, so sign in to GitHub first. `gh auth login`
+   shows a code: open the link on your phone, enter the code, and answer **Yes**
+   when it asks to authenticate Git.
    ```sh
    export NIX_CONFIG="experimental-features = nix-command flakes"
-   git clone https://github.com/Wartijn/nixos-anywhere
+   nix shell nixpkgs#gh
+   gh auth login --hostname github.com --git-protocol https --web
+   gh repo clone Wartijn/nixos-anywhere
    cd nixos-anywhere
    ```
 7. *(Optional)* Replace the generic hardware config with one detected for this exact machine:
@@ -60,14 +71,22 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
     (Or use the IP address if `.local` names don't resolve on your network.)
 
 If you changed any files during the install (disk device, hardware config), commit
-and push them so the repo matches the machine.
+and push them from the live USB before rebooting (`git commit -am "..." && git push`),
+so the repo matches the machine.
+
+12. Put a copy of the repo on the box for future rebuilds:
+    ```sh
+    gh auth login --hostname github.com --git-protocol https --web
+    gh repo clone Wartijn/nixos-anywhere ~/nixos-anywhere
+    ```
 
 ## Making changes later
 
 Change the config in a PR. CI builds it, and after you merge, apply it on the box:
 
 ```sh
-sudo nixos-rebuild switch --flake github:Wartijn/nixos-anywhere#homelab
+cd ~/nixos-anywhere && git pull
+sudo nixos-rebuild switch --flake .#homelab
 ```
 
 Or apply it from your laptop (needs Nix installed there):
