@@ -4,7 +4,7 @@ let
 
   # Public SSH key(s) allowed to log in as ${username}. Password login over SSH is disabled.
   sshKeys = [
-    # "ssh-ed25519 AAAA... you@laptop"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII6gx8H7oRLM7u5D/Hk/8AbF6JSNqUpKZ5WiFLtEjTIg"
   ];
 in
 {
