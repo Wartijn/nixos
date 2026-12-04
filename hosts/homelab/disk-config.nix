@@ -1,10 +1,7 @@
 # Disk layout, applied by disko at install time. THIS WIPES THE DISK.
 #
-# Check the device name on the mini PC with `lsblk` first:
-#   - NVMe SSD: /dev/nvme0n1 (most N100 mini PCs)
-#   - SATA SSD: /dev/sda — but your Ventoy USB stick may also be /dev/sda!
-#   - eMMC:     /dev/mmcblk0
-# Pass the right one at install time (see README) or change the default below.
+# This mini PC has a SATA SSD, which showed up as /dev/sda (Ventoy stick: /dev/sdb).
+# sdX names can swap between boots, so run `lsblk` again right before installing.
 #
 # Layout: 1 GiB EFI partition + LVM. The root volume is 100 GiB and the rest of the
 # volume group "pool" is left free on purpose. Use it later for an Incus LVM storage
@@ -14,7 +11,7 @@
 {
   disko.devices = {
     disk.main = {
-      device = lib.mkDefault "/dev/nvme0n1";
+      device = lib.mkDefault "/dev/sda";
       type = "disk";
       content = {
         type = "gpt";
