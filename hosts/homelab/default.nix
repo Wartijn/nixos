@@ -1,0 +1,104 @@
+{ lib, pkgs, ... }:
+let
+  username = "martijn";
+
+  # Public SSH key(s) allowed to log in as ${username}. Password login over SSH is disabled.
+  sshKeys = [
+    # "ssh-ed25519 AAAA... you@laptop"
+  ];
+in
+{
+  imports = [
+    ./disk-config.nix
+    ./hardware-configuration.nix
+  ];
+
+  assertions = [
+    {
+      assertion = sshKeys != [ ];
+      message = "Add your public SSH key to sshKeys in hosts/homelab/default.nix before installing.";
+    }
+  ];
+
+  # --- Boot ---------------------------------------------------------------
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 10; # keep the ESP from filling up
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  # --- Basics -------------------------------------------------------------
+  networking.hostName = "homelab";
+  time.timeZone = "Europe/Malta";
+  i18n.defaultLocale = "en_US.UTF-8";
+
+  # Compressed swap in RAM; the N100 box has limited memory and no swap partition.
+  zramSwap.enable = true;
+
+  # Firmware updates for the mini PC (`fwupdmgr update`).
+  services.fwupd.enable = true;
+
+  # Intel iGPU: VA-API / Quick Sync for hardware video transcoding (Jellyfin etc.).
+  hardware.graphics = {
+    enable = true;
+    extraPackages = [ pkgs.intel-media-driver ];
+  };
+
+  # --- Network access -----------------------------------------------------
+  # Firewall is on by default; only SSH (and mDNS) are opened below.
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+      PermitRootLogin = "no";
+    };
+  };
+
+  # Reach the box as `homelab.local` on the LAN without knowing its IP.
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    settings.publish = {
+      disable-publishing = false;
+      publish-addresses = true;
+    };
+  };
+
+  # --- Users --------------------------------------------------------------
+  users.users.${username} = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = sshKeys;
+  };
+
+  # Key-only SSH, so sudo doesn't ask for a password. This also lets you run
+  # `nixos-rebuild --target-host` from another machine. Set a password with
+  # `passwd` after install if you want to log in at a monitor as ${username}.
+  security.sudo.wheelNeedsPassword = false;
+
+  # --- Nix ----------------------------------------------------------------
+  nix.settings = {
+    experimental-features = [
+      "nix-command"
+      "flakes"
+    ];
+    trusted-users = [ "@wheel" ];
+    auto-optimise-store = true;
+  };
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
+
+  environment.systemPackages = with pkgs; [
+    git
+    vim
+    htop
+    pciutils
+    usbutils
+    libva-utils # `vainfo` to check that the iGPU works
+  ];
+
+  # Leave this at the release you first installed with, even after upgrading nixpkgs.
+  system.stateVersion = "26.11";
+}
