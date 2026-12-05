@@ -41,12 +41,19 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
    is the SSD's size and not the stick's. If they've swapped, change `device` in
    `hosts/homelab/disk-config.nix` in the next step. The next steps **erase the
    whole disk**.
-6. Get the config and enable flakes for this shell:
+6. Turn on flakes (for both you and root), then get the config:
    ```sh
-   export NIX_CONFIG="experimental-features = nix-command flakes"
+   mkdir -p ~/.config/nix
+   echo "experimental-features = nix-command flakes" > ~/.config/nix/nix.conf
+   sudo mkdir -p /root/.config/nix
+   sudo cp ~/.config/nix/nix.conf /root/.config/nix/
    git clone https://github.com/Wartijn/nixos-anywhere
    cd nixos-anywhere
    ```
+   Don't use `export NIX_CONFIG=...` for this: `sudo` drops environment variables,
+   so `sudo nix run` in step 8 would fail with "experimental Nix feature is disabled".
+   The installed system has flakes turned on in `default.nix`, so this is only
+   needed on the live USB.
 7. *(Optional)* Replace the generic hardware config with one detected for this exact machine:
    ```sh
    nixos-generate-config --no-filesystems --show-hardware-config > hosts/homelab/hardware-configuration.nix
