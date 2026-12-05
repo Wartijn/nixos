@@ -51,12 +51,12 @@ in
   # Remove this profile when the box moves home.
   networking.networkmanager.ensureProfiles.profiles.hotel-1926 = {
     connection = {
-      id = "HOTEL 1926 - GUEST WiFi";
+      id = "HOTEL 1926 - GUEST Wi-Fi";
       type = "wifi";
       autoconnect = true;
     };
     wifi = {
-      ssid = "HOTEL 1926 - GUEST WiFi";
+      ssid = "HOTEL 1926 - GUEST Wi-Fi";
       mode = "infrastructure";
     };
     wifi-security = {

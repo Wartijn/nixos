@@ -23,7 +23,7 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
 2. Boot the Ventoy stick and pick the NixOS minimal ISO.
 3. Connect to the network. Ethernet works automatically. For the hotel Wi-Fi:
    ```sh
-   sudo nmcli device wifi connect "HOTEL 1926 - GUEST WiFi" password welcometo1926
+   sudo nmcli device wifi connect "HOTEL 1926 - GUEST Wi-Fi" password welcometo1926
    ```
    (The live USB doesn't know about this repo, so this one step stays manual.
    The installed system connects to this network by itself, see `default.nix`.)
