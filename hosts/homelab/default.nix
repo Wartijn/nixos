@@ -70,7 +70,7 @@ in
   };
 
   # --- Network access -----------------------------------------------------
-  # Firewall is on by default; only SSH (and mDNS) are opened below.
+  # Firewall is on by default; only SSH, mDNS and Tailscale are opened below.
   services.openssh = {
     enable = true;
     settings = {
@@ -89,6 +89,20 @@ in
       publish-addresses = true;
     };
   };
+
+  # Tailscale: reach the box from your phone/laptop from anywhere, as `homelab`
+  # (MagicDNS) or its 100.x address. After deploying, log it in once with
+  # `sudo tailscale up` and open the printed URL. The login is kept in
+  # /var/lib/tailscale, so it survives reboots and rebuilds.
+  services.tailscale = {
+    enable = true;
+    openFirewall = true; # UDP 41641, for direct (non-relayed) connections
+  };
+
+  # Everything on the box is reachable over the tailnet, so services you add later
+  # (Jellyfin etc.) work from your phone without opening ports on the LAN.
+  # Only devices in your tailnet can reach this interface.
+  networking.firewall.trustedInterfaces = [ "tailscale0" ];
 
   # --- Users --------------------------------------------------------------
   users.users.${username} = {
