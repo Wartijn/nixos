@@ -98,6 +98,23 @@ the previous generation, or run `sudo nixos-rebuild switch --rollback`.
 
 To update packages, run `nix flake update`, then open a PR with the new `flake.lock`.
 
+## Tailscale
+
+The box runs Tailscale, so you can reach it from anywhere on your tailnet. After the
+first rebuild with Tailscale in it, log the box in once:
+
+```sh
+sudo tailscale up
+```
+
+Open the URL it prints (on your phone or laptop), sign in to your Tailscale account
+and approve the device. Then in the admin console (login.tailscale.com), open the
+`homelab` machine's menu and choose **Disable key expiry**, so the box doesn't drop
+off the tailnet after 180 days.
+
+From then on, `ssh martijn@homelab` works from any device on the tailnet, and so do
+any web services on the box. SSH still uses your own keys, not Tailscale SSH.
+
 ## Disk layout
 
 1 GiB EFI partition, then LVM volume group `pool` with a 100 GiB ext4 root.
