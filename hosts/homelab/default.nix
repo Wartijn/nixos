@@ -5,6 +5,8 @@ let
   # Public SSH key(s) allowed to log in as ${username}. Password login over SSH is disabled.
   sshKeys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII6gx8H7oRLM7u5D/Hk/8AbF6JSNqUpKZ5WiFLtEjTIg"
+    # YubiKey (FIDO2): needs the key plugged in and a touch to log in.
+    "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIDmxQYCRyNEAHcZijl7XDbDx98wnihp2v9tesen/bsK9AAAAC3NzaDptYXJ0aWpu yubikey-main"
   ];
 in
 {
