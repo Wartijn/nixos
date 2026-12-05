@@ -50,10 +50,6 @@ hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N
    git clone https://github.com/Wartijn/nixos-anywhere
    cd nixos-anywhere
    ```
-   Don't use `export NIX_CONFIG=...` for this: `sudo` drops environment variables,
-   so `sudo nix run` in step 8 would fail with "experimental Nix feature is disabled".
-   The installed system has flakes turned on in `default.nix`, so this is only
-   needed on the live USB.
 7. *(Optional)* Replace the generic hardware config with one detected for this exact machine:
    ```sh
    nixos-generate-config --no-filesystems --show-hardware-config > hosts/homelab/hardware-configuration.nix
