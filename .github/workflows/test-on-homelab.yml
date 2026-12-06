@@ -1,0 +1,76 @@
+name: Test on homelab
+
+# Add the `test-on-homelab` label to a PR to try it on the box before merging.
+# This force-pushes the PR's head to the `testing-homelab` branch. comin picks
+# it up within a minute and activates it with `switch-to-configuration test`:
+# live until the next reboot, without a boot menu entry.
+#
+# New pushes to a labelled PR are deployed again. Removing the label or closing
+# the PR deletes `testing-homelab`, and comin switches back to main.
+# Only one PR can be on the box at a time: the last one labelled or pushed wins.
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, reopened, closed]
+
+concurrency:
+  group: testing-homelab
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  LABEL: test-on-homelab
+  BRANCH: testing-homelab
+
+jobs:
+  deploy:
+    # Only PRs from branches in this repo: a fork's code must never reach the box.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.action != 'closed' &&
+      github.event.action != 'unlabeled' &&
+      contains(github.event.pull_request.labels.*.name, 'test-on-homelab') &&
+      (github.event.action != 'labeled' || github.event.label.name == 'test-on-homelab')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Check that the PR is on top of main
+        run: |
+          if ! git merge-base --is-ancestor origin/main HEAD; then
+            echo "::error::This PR is behind main, and comin ignores a testing branch that isn't on top of main. Click 'Update branch' on the PR (or rebase it on main) and it will be pushed again."
+            exit 1
+          fi
+
+      - name: Push to ${{ env.BRANCH }}
+        run: |
+          git push --force origin "HEAD:refs/heads/$BRANCH"
+          echo "Pushed $(git rev-parse --short HEAD) to $BRANCH. comin deploys it within a minute; check with \`comin status\` on the box." >> "$GITHUB_STEP_SUMMARY"
+
+  cleanup:
+    # Delete the testing branch, but only if it still holds this PR's code
+    # (another PR may have been labelled since).
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      ((github.event.action == 'unlabeled' && github.event.label.name == 'test-on-homelab') ||
+       (github.event.action == 'closed' && contains(github.event.pull_request.labels.*.name, 'test-on-homelab')))
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Delete ${{ env.BRANCH }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$BRANCH" --jq .object.sha 2>/dev/null || true)
+          if [ -z "$current" ]; then
+            echo "$BRANCH doesn't exist, nothing to do."
+          elif [ "$current" != "$HEAD_SHA" ]; then
+            echo "$BRANCH holds another commit ($current), leaving it alone."
+          else
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH"
+            echo "Deleted $BRANCH. comin switches the box back to main." >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -9,6 +9,7 @@ hosts/homelab/default.nix               the machine: users, SSH, packages, servi
 hosts/homelab/disk-config.nix           disk layout (used by disko at install time)
 hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N100
 .github/workflows/check.yml             CI: builds the system on every PR
+.github/workflows/test-on-homelab.yml   deploys a PR to the box for testing (label)
 ```
 
 ## Before installing
@@ -78,8 +79,15 @@ comin status
 journalctl -u comin -f
 ```
 
-To try a change before merging, push it to a `testing-homelab` branch based on
-`main`. comin activates it with `test`, so a reboot returns to `main`'s config.
+To try a PR on the box before merging, add the **`test-on-homelab`** label to it.
+A workflow pushes the PR to the `testing-homelab` branch, and comin activates it
+with `test`: it's live until the next reboot, without a boot menu entry. New
+pushes to the PR are deployed too. Remove the label or close the PR, and the box
+goes back to `main`. The PR has to be up to date with `main` (use **Update branch**),
+and only one PR can be on the box at a time.
+
+Without a PR, push any branch that's based on `main` there yourself:
+`git push -f origin HEAD:testing-homelab`.
 
 You can still apply a config by hand, for example before comin is running, on the box:
 
