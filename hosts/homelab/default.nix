@@ -48,27 +48,6 @@ in
   # NetworkManager handles Ethernet (DHCP, automatic) and Wi-Fi.
   networking.networkmanager.enable = true;
 
-  # Hotel Wi-Fi, connected automatically at boot. The password is shared with every
-  # guest, so it's fine in plain text here. Use sops-nix/agenix for real secrets.
-  # Remove this profile when the box moves home.
-  networking.networkmanager.ensureProfiles.profiles.hotel-1926 = {
-    connection = {
-      id = "HOTEL 1926 - GUEST Wi-Fi";
-      type = "wifi";
-      autoconnect = true;
-    };
-    wifi = {
-      ssid = "HOTEL 1926 - GUEST Wi-Fi";
-      mode = "infrastructure";
-    };
-    wifi-security = {
-      key-mgmt = "wpa-psk";
-      psk = "welcometo1926";
-    };
-    ipv4.method = "auto";
-    ipv6.method = "auto";
-  };
-
   # --- Network access -----------------------------------------------------
   # Firewall is on by default; only SSH (and mDNS) are opened below.
   services.openssh = {
