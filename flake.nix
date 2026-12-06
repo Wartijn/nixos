@@ -8,6 +8,10 @@
     # Declarative disk partitioning, used at install time and for the fileSystems config.
     disko.url = "github:nix-community/disko";
     disko.inputs.nixpkgs.follows = "nixpkgs";
+
+    # Pull-based deploys: the box polls this repo and switches to new commits on main.
+    comin.url = "github:nlewo/comin";
+    comin.inputs.nixpkgs.follows = "nixpkgs";
   };
 
   outputs =
@@ -15,6 +19,7 @@
       self,
       nixpkgs,
       disko,
+      comin,
       ...
     }:
     let
@@ -24,6 +29,7 @@
       nixosConfigurations.homelab = nixpkgs.lib.nixosSystem {
         modules = [
           disko.nixosModules.disko
+          comin.nixosModules.comin
           ./hosts/homelab
         ];
       };
