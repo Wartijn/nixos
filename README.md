@@ -45,8 +45,8 @@ Secrets (passwords, API tokens) go in an encrypted file: see [SECRETS.md](SECRET
    echo "experimental-features = nix-command flakes" > ~/.config/nix/nix.conf
    sudo mkdir -p /root/.config/nix
    sudo cp ~/.config/nix/nix.conf /root/.config/nix/
-   git clone https://github.com/Wartijn/nixos-anywhere
-   cd nixos-anywhere
+   git clone https://github.com/Wartijn/nixos
+   cd nixos
    ```
 7. *(Optional)* Replace the generic hardware config with one detected for this exact machine:
    ```sh
@@ -96,7 +96,7 @@ Without a PR, push any branch that's based on `main` there yourself:
 You can still apply a config by hand, for example before comin is running, on the box:
 
 ```sh
-sudo nixos-rebuild switch --flake github:Wartijn/nixos-anywhere#homelab
+sudo nixos-rebuild switch --flake github:Wartijn/nixos#homelab
 ```
 
 Or apply it from your laptop (needs Nix installed there):
