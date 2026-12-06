@@ -48,9 +48,12 @@ Secrets (passwords, API tokens) go in an encrypted file: see [SECRETS.md](SECRET
    git clone https://github.com/Wartijn/nixos
    cd nixos
    ```
-7. *(Optional)* Replace the generic hardware config with one detected for this exact machine:
+7. *(Only on different hardware)* `hosts/homelab/hardware-configuration.nix` was
+   detected on this mini PC (see [Hardware config](#hardware-config)), so skip this
+   step when you reinstall it. On another machine, replace it with one detected there:
    ```sh
    nixos-generate-config --no-filesystems --show-hardware-config > hosts/homelab/hardware-configuration.nix
+   nix fmt
    ```
 8. Partition, format and mount the disk (this wipes it):
    ```sh
@@ -136,4 +139,28 @@ storage pool later, or grow root while it's running:
 
 ```sh
 sudo lvextend -r -L +50G /dev/pool/root
+```
+
+## Hardware config
+
+`hosts/homelab/hardware-configuration.nix` was generated on the box by
+`nixos-generate-config`, so don't edit it by hand: regenerating it overwrites your
+changes. Put your own settings in `hosts/homelab/default.nix` (that's what the
+file's header means by `/etc/nixos/configuration.nix`).
+
+To regenerate it, run this in the repo on your laptop, then format the result,
+because the generated file doesn't follow the repo's style:
+
+```sh
+ssh martijn@homelab.local sudo nixos-generate-config --no-filesystems --show-hardware-config > hosts/homelab/hardware-configuration.nix
+nix fmt
+```
+
+`--no-filesystems` leaves out the file systems, because `disk-config.nix` already
+defines them. Without Nix on your laptop, use the box's `nixfmt` instead of `nix fmt`:
+
+```sh
+ssh martijn@homelab.local nix run --inputs-from github:Wartijn/nixos nixpkgs#nixfmt -- - \
+  < hosts/homelab/hardware-configuration.nix > /tmp/hw.nix \
+  && mv /tmp/hw.nix hosts/homelab/hardware-configuration.nix
 ```
