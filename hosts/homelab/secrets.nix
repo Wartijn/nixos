@@ -7,7 +7,9 @@ let
 in
 {
   # Until secrets/homelab.yaml exists, sops-nix stays off so the system still builds.
-  warnings = lib.optional (!hasSecrets) "sops-nix is off: secrets/homelab.yaml doesn't exist yet. See SECRETS.md.";
+  warnings = lib.optional (
+    !hasSecrets
+  ) "sops-nix is off: secrets/homelab.yaml doesn't exist yet. See SECRETS.md.";
 
   sops = lib.mkIf hasSecrets {
     defaultSopsFile = secretsFile;

@@ -1,7 +1,8 @@
 name: Check
 
-# Builds the full homelab system on every PR and push to main, so a change that
-# doesn't evaluate or build never gets merged.
+# Checks formatting and builds the full homelab system on every PR and push to
+# main, so a change that isn't formatted, or doesn't evaluate or build, never
+# gets merged.
 on:
   pull_request:
   push:
@@ -14,5 +15,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: cachix/install-nix-action@v32
+      # Fails if `nix fmt` would change any file, and shows the changes it would make.
+      # Fix it by running `nix fmt` and committing the result.
+      - name: Check formatting
+        run: nix fmt -- --ci || { git diff; exit 1; }
       - name: Build the system
         run: nix flake check -L

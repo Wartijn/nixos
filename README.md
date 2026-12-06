@@ -9,7 +9,7 @@ hosts/homelab/default.nix               the machine: users, SSH, packages, servi
 hosts/homelab/secrets.nix               which encrypted secrets the box gets (sops-nix)
 hosts/homelab/disk-config.nix           disk layout (used by disko at install time)
 hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N100
-.github/workflows/check.yml             CI: builds the system on every PR
+.github/workflows/check.yml             CI: checks formatting and builds the system on every PR
 .github/workflows/test-on-homelab.yml   deploys a PR to the box for testing (label)
 .sops.yaml                              who can decrypt the secrets
 ```
@@ -74,9 +74,10 @@ and push them so the repo matches the machine.
 
 ## Making changes later
 
-Change the config in a PR. CI builds it, and after you merge, the box deploys it
-by itself: [comin](https://github.com/nlewo/comin) polls `main` every minute and
-switches to each new commit. Check on it with:
+Change the config in a PR. CI checks that the files are formatted (run `nix fmt`
+to fix them) and builds it, and after you merge, the box deploys it by itself:
+[comin](https://github.com/nlewo/comin) polls `main` every minute and switches to
+each new commit. Check on it with:
 
 ```sh
 comin status
