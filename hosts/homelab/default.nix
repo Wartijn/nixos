@@ -126,7 +126,7 @@ in
     remotes = [
       {
         name = "origin";
-        url = "https://github.com/Wartijn/nixos-anywhere.git";
+        url = "https://github.com/Wartijn/nixos.git";
         branches.main.name = "main";
       }
     ];
