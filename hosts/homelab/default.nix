@@ -99,6 +99,24 @@ in
     options = "--delete-older-than 14d";
   };
 
+  # --- Deploys ------------------------------------------------------------
+  # comin polls this repo every 60 s and runs `switch` when main gets a new
+  # commit, so merging a PR is enough to deploy it. It builds
+  # nixosConfigurations.<networking.hostName>, i.e. `homelab`.
+  # Pushing to a `testing-homelab` branch (on top of main) activates it with
+  # `test` instead: live until the next reboot, without a boot menu entry.
+  # Status: `comin status`; logs: `journalctl -u comin -f`.
+  services.comin = {
+    enable = true;
+    remotes = [
+      {
+        name = "origin";
+        url = "https://github.com/Wartijn/nixos-anywhere.git";
+        branches.main.name = "main";
+      }
+    ];
+  };
+
   environment.systemPackages = with pkgs; [
     git
     vim
