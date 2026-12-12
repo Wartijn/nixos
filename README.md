@@ -7,6 +7,7 @@ It started as a fork of [nixos-anywhere-examples](https://github.com/nix-communi
 flake.nix                               inputs (nixpkgs 26.11, disko, comin, sops-nix) and the `homelab` system
 hosts/homelab/default.nix               the machine: users, SSH, packages, services
 hosts/homelab/secrets.nix               which encrypted secrets the box gets (sops-nix)
+hosts/homelab/syncthing.nix             Syncthing: the synced notes folder and the devices it syncs with
 hosts/homelab/disk-config.nix           disk layout (used by disko at install time)
 hosts/homelab/hardware-configuration.nix kernel modules / CPU settings for the N100
 .github/workflows/check.yml             CI: checks formatting and builds the system on every PR
@@ -130,6 +131,59 @@ off the tailnet after 180 days.
 
 From then on, `ssh martijn@homelab` works from any device on the tailnet, and so do
 any web services on the box. SSH still uses your own keys, not Tailscale SSH.
+
+## Syncthing (notes)
+
+The box runs [Syncthing](https://syncthing.net) and keeps a `notes` folder in sync
+with the laptop and the phone. It's always on, so the laptop and phone never have to
+be online at the same time: each syncs with the box when it can. The box keeps old
+versions of changed or deleted notes for a year, in
+`/var/lib/syncthing/notes/.stversions`.
+
+Everything on the box is set in `hosts/homelab/syncthing.nix`, including which
+devices may connect. Devices are paired by **device ID**, so setting it up goes in
+this order:
+
+1. **Install Syncthing on the laptop** (Arch) and start it for your user:
+   ```sh
+   sudo pacman -S syncthing
+   systemctl --user enable --now syncthing.service
+   ```
+   Open its GUI at <http://127.0.0.1:8384> and copy its ID from **Actions > Show ID**.
+2. **On the iPhone, install [Obsidian](https://apps.apple.com/app/id1557175442)
+   and [Synctrain](https://apps.apple.com/app/id6553985316)** (a free Syncthing app).
+   In Obsidian, create a vault called `notes` and store it **on this iPhone**, not in
+   iCloud. Copy the phone's device ID from Synctrain.
+3. **Put both IDs in `devices` in `hosts/homelab/syncthing.nix`** and merge that in a
+   PR. The box then shares `notes` with both devices.
+4. **Get the box's ID.** Its GUI only listens on the box itself, so tunnel to it over
+   SSH (local port 8385, because the laptop's own Syncthing uses 8384):
+   ```sh
+   ssh -N -L 8385:127.0.0.1:8384 martijn@homelab
+   ```
+   Open <http://127.0.0.1:8385>, choose **Actions > Show ID**, then stop the tunnel
+   with Ctrl+C.
+5. **Laptop:** in its GUI, **Add Remote Device**, paste the box's ID and name it
+   `homelab`. Within a minute it asks to add the `notes` folder: accept, and set the
+   **Folder Path** to `~/notes`. Then edit the `.md` files there with any editor.
+6. **iPhone:** in Synctrain, add the box as a device with its ID. When it offers the
+   `notes` folder, accept it and choose to store it in an **existing / external
+   folder**: pick *On My iPhone > Obsidian > notes*, the vault from step 2. Have it
+   sync all files, not only the ones you select, or Obsidian won't see them. If
+   Synctrain can't reach the Obsidian folder, turn off Obsidian's **Require Face ID**
+   setting.
+
+**Syncing on the iPhone:** iOS only lets Synctrain run briefly in the background, so
+notes sync when Synctrain is open and now and then in the background, not
+continuously. Open Synctrain for a few seconds before and after writing in Obsidian.
+A Shortcuts automation ("When Obsidian is opened > Open Synctrain") makes that easier.
+
+**Conflicts:** if a note is changed on two devices before they sync, Syncthing keeps
+both, and renames one to `<name>.sync-conflict-<date>-<time>-<device>.md`. Merge them
+by hand and delete the conflict file.
+
+Some files aren't synced on purpose (editor swap files, Obsidian's per-device
+`workspace.json`): see `ignorePatterns` in `hosts/homelab/syncthing.nix`.
 
 ## Disk layout
 

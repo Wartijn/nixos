@@ -14,6 +14,7 @@ in
     ./disk-config.nix
     ./hardware-configuration.nix
     ./secrets.nix
+    ./syncthing.nix
   ];
 
   assertions = [
@@ -50,7 +51,8 @@ in
   networking.networkmanager.enable = true;
 
   # --- Network access -----------------------------------------------------
-  # Firewall is on by default; only SSH, mDNS and Tailscale are opened below.
+  # Firewall is on by default; only SSH, mDNS and Tailscale are opened below,
+  # plus Syncthing in syncthing.nix.
   services.openssh = {
     enable = true;
     settings = {
