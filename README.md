@@ -142,8 +142,9 @@ versions of changed or deleted notes for a year, in
 
 It syncs only over the LAN and Tailscale: global discovery and relays are off on every
 device. With discovery on, anyone could look up a device's IP address from its device
-ID, and those IDs are public in this repo. So away from home, the laptop and phone
-need **Tailscale on** to sync.
+ID, and those IDs are public in this repo. The laptop syncs over the LAN, so it only
+syncs at home. The phone syncs over the LAN at home and needs **Tailscale on** to sync
+away from home.
 
 Everything on the box is set in `hosts/homelab/syncthing.nix`, including which
 devices may connect. Devices are paired by **device ID**, so setting it up goes in
@@ -167,17 +168,20 @@ this order:
 4. **Get the box's ID.** Its GUI only listens on the box itself, so tunnel to it over
    SSH (local port 8385, because the laptop's own Syncthing uses 8384):
    ```sh
-   ssh -N -L 8385:127.0.0.1:8384 martijn@homelab
+   ssh -N -L 8385:127.0.0.1:8384 martijn@homelab.local
    ```
    Open <http://127.0.0.1:8385>, choose **Actions > Show ID**, then stop the tunnel
-   with Ctrl+C.
+   with Ctrl+C. (Over Tailscale, use `martijn@homelab` instead.) SSH is only for
+   reaching this GUI: syncing itself doesn't use SSH, so it never needs your YubiKey.
 5. **Laptop:** in its GUI, **Add Remote Device**, paste the box's ID and name it
    `homelab`. Under **Advanced**, set **Addresses** to
-   `tcp://homelab:22000, dynamic`: the box's Tailscale name, plus the LAN. Within a
-   minute it asks to add the `notes` folder: accept, and set the **Folder Path** to
-   `~/notes`. Then edit the `.md` files there with any editor.
-6. **iPhone:** in Synctrain, add the box as a device with its ID, with the same
-   addresses as the laptop: `tcp://homelab:22000` and `dynamic`. When it offers the
+   `tcp://homelab.local:22000, dynamic`: the box's LAN name, plus finding it on the
+   LAN automatically if that name doesn't resolve. Within a minute it asks to add the
+   `notes` folder: accept, and set the **Folder Path** to `~/notes`. Then edit the
+   `.md` files there with any editor.
+6. **iPhone:** in Synctrain, add the box as a device with its ID. Add the address
+   `tcp://homelab:22000` (the box's Tailscale name, for away from home) and keep
+   **Use default addresses** on (finds the box on the LAN). When it offers the
    `notes` folder, accept it and choose to store it in an **existing / external
    folder**: pick *On My iPhone > Obsidian > notes*, the vault from step 2. Have it
    sync all files, not only the ones you select, or Obsidian won't see them. If
