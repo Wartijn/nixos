@@ -58,6 +58,10 @@ in
           "(?d)*~"
           "(?d).#*"
           "(?d).DS_Store"
+          "// Scratch notes that stay on one device: every file or folder whose name starts"
+          "// with tmp, in any folder (tmp.md, tmp/, ideas/tmp-list.md, ...). No (?d), so"
+          "// Syncthing never deletes them when it removes their parent folder."
+          "tmp*"
         ];
       };
     };

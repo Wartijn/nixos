@@ -194,7 +194,9 @@ both, and renames one to `<name>.sync-conflict-<date>-<time>-<device>.md`. Merge
 by hand and delete the conflict file.
 
 Some files aren't synced on purpose (editor swap files, Obsidian's per-device
-`workspace.json`): see `ignorePatterns` in `hosts/homelab/syncthing.nix`.
+`workspace.json`): see `ignorePatterns` in `hosts/homelab/syncthing.nix`. That includes
+every file or folder whose name starts with `tmp` (`tmp.md`, `tmp/`, ...), in any
+folder: use those for scratch notes that stay on one device.
 
 ## Disk layout
 
