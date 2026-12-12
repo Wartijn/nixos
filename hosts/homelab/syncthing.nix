@@ -6,8 +6,8 @@ let
   # Actions > Show ID in the Syncthing GUI; on the phone it's shown in Synctrain.
   # Only devices listed here can connect: the box drops any device added in its GUI.
   devices = {
-    # laptop.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
-    # iphone.id = "XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX";
+    laptop.id = "M5F5RKC-GYZHNNN-6LSPLKM-FCHZ4I5-BZRT4SV-I6AJEIX-G4QC3DE-MZ3FKAH";
+    iphone.id = "KWE4VLU-PKJTAB7-4UCZZ6V-74LN3RV-EYEO66E-JMHTY2C-VXFUS5V-Q2KQFAD";
   };
 in
 {
