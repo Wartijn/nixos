@@ -16,15 +16,22 @@ in
     # Runs as the `syncthing` user, with its config and folders in /var/lib/syncthing.
 
     # TCP/UDP 22000 for syncing and UDP 21027 for finding devices on the LAN.
-    # Away from home, devices reach the box through Tailscale or Syncthing's relays
-    # (traffic is end-to-end encrypted either way).
+    # Away from home, devices reach the box over Tailscale as tcp://homelab:22000.
     openDefaultPorts = true;
 
     # The web GUI stays on 127.0.0.1:8384 (the default). Everything is set here, so you
     # rarely need it; reach it through SSH when you do (see README.md).
 
     settings = {
-      options.urAccepted = -1; # don't ask about anonymous usage reporting
+      options = {
+        urAccepted = -1; # don't ask about anonymous usage reporting
+
+        # Use only the LAN and Tailscale, no Syncthing servers. With global discovery on,
+        # anyone who knows a device ID (they're public in this repo) can look up that
+        # device's IP address. Turn these off on the laptop and phone too (see README.md).
+        globalAnnounceEnabled = false;
+        relaysEnabled = false;
+      };
 
       inherit devices;
 
